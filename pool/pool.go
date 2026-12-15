@@ -26,7 +26,9 @@ func RunPool(ctx context.Context, jobs []Job, maxConcurrent int) error {
 		case sem <- struct{}{}:
 		case <-groupCtx.Done():
 			// Wait for already-scheduled workers to finish before returning
-			_ = g.Wait()
+			if err := g.Wait(); err != nil {
+				return err
+			}
 			return fmt.Errorf("pool cancelled before scheduling job %d: %w", i, groupCtx.Err())
 		}
 
